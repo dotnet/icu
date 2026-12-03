@@ -11,7 +11,7 @@
     <MicrosoftNETRuntimeEmscripten602Sdklinuxx64Version>12.0.0-alpha.1.26563.108</MicrosoftNETRuntimeEmscripten602Sdklinuxx64Version>
     <MicrosoftNETRuntimeEmscripten602Cachelinuxx64Version>12.0.0-alpha.1.26563.108</MicrosoftNETRuntimeEmscripten602Cachelinuxx64Version>
     <!-- arcade -->
-    <MicrosoftDotNetBuildTasksPackagingVersion>12.0.0-beta.26563.108</MicrosoftDotNetBuildTasksPackagingVersion>
+    <MicrosoftDotNetBuildTasksPackagingVersion>12.0.0-beta.26578.109</MicrosoftDotNetBuildTasksPackagingVersion>
   </PropertyGroup>
   <PropertyGroup>
     <WasiSdkVersion>33</WasiSdkVersion>
