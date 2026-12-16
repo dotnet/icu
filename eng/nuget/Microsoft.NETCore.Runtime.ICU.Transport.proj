@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.Build.NoTargets">
+
+  <PropertyGroup>
+    <TargetFramework>$(BundledNETCoreAppTargetFramework)</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <BeforePack>$(BeforePack);AddPackageContent</BeforePack>
+    <PackageDescription>Internal implementation package not meant for direct consumption.  Please do not reference directly. Contains ICU binaries.</PackageDescription>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <IsShippingPackage>false</IsShippingPackage>
+    <!-- The official build's pack job doesn't set TargetOS/TargetArchitecture and packs all runtimes. -->
+    <AddAllTargetOSToPackage Condition="'$(TargetOS)' == '' and '$(TargetArchitecture)' == ''">true</AddAllTargetOSToPackage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(RepoRoot)LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <!-- %(BuildRID) is the PackageRID of the build leg that produces the runtime's files in %(BuildDir),
+       %(Prebuilts) the eng/prebuilts folder with the runtime's bundled .dat files. -->
+  <ItemGroup>
+    <IcuRuntime Include="browser-wasm" BuildRID="browser-wasm" BuildDir="$(ArtifactsBinDir)icu-browser-wasm/" Prebuilts="wasm" />
+    <IcuRuntime Include="browser-wasm-threads" BuildRID="browser-wasm" BuildDir="$(ArtifactsBinDir)browser-threading/icu-browser-wasm/" Prebuilts="wasm" />
+    <IcuRuntime Include="browser-wasm64" BuildRID="browser-wasm64" BuildDir="$(ArtifactsBinDir)icu-browser-wasm64/" Prebuilts="wasm" />
+    <IcuRuntime Include="wasi-wasm" BuildRID="wasi-wasm" BuildDir="$(ArtifactsBinDir)icu-wasi-wasm/" Prebuilts="wasm" />
+    <IcuRuntime Include="wasi-wasm-threads" BuildRID="wasi-wasm" BuildDir="$(ArtifactsBinDir)wasi-threading/icu-wasi-wasm/" Prebuilts="wasm" />
+    <IcuRuntime Include="android-x64" BuildRID="android-x64" BuildDir="$(ArtifactsBinDir)icu-android-x64/" Prebuilts="mobile" />
+    <IcuRuntime Include="android-x86" BuildRID="android-x86" BuildDir="$(ArtifactsBinDir)icu-android-x86/" Prebuilts="mobile" />
+    <IcuRuntime Include="android-arm64" BuildRID="android-arm64" BuildDir="$(ArtifactsBinDir)icu-android-arm64/" Prebuilts="mobile" />
+    <IcuRuntime Include="android-arm" BuildRID="android-arm" BuildDir="$(ArtifactsBinDir)icu-android-arm/" Prebuilts="mobile" />
+  </ItemGroup>
+
+  <Target Name="AddPackageContent">
+    <ItemGroup>
+      <_PackageIcuRuntime Include="@(IcuRuntime)" Condition="'$(AddAllTargetOSToPackage)' == 'true' or '%(BuildRID)' == '$(PackageRID)'" />
+
+      <Content Include="$(RepoRoot)version.txt" PackagePath="icu-version.txt" />
+      <Content Include="%(_PackageIcuRuntime.BuildDir)emscripten-version.txt"
+               Condition="'%(_PackageIcuRuntime.Identity)' == 'browser-wasm' or '%(_PackageIcuRuntime.Identity)' == 'browser-wasm64'"
+               PackagePath="runtimes/%(_PackageIcuRuntime.Identity)/" />
+      <Content Include="%(_PackageIcuRuntime.BuildDir)lib/libicui18n.a;%(_PackageIcuRuntime.BuildDir)lib/libicuuc.a;%(_PackageIcuRuntime.BuildDir)lib/libicudata.a"
+               PackagePath="runtimes/%(_PackageIcuRuntime.Identity)/native/lib/" />
+      <!-- Pack appends the %(RecursiveDir) of wildcard items to their PackagePath. -->
+      <Content Include="%(_PackageIcuRuntime.BuildDir)include/**"
+               PackagePath="runtimes/%(_PackageIcuRuntime.Identity)/native/include/" />
+      <!-- Work around non-determinism reported in https://github.com/dotnet/runtime/issues/55637: we cannot trust that the .dat files
+           generated in a build are "good", so we prefer the files bundled in the git repo. Pass /p:OverrideBundledDatFiles=true to
+           pack the generated files instead. -->
+      <Content Include="$(RepositoryEngineeringDir)prebuilts/%(_PackageIcuRuntime.Prebuilts)/*.dat"
+               Condition="'$(OverrideBundledDatFiles)' != 'true'"
+               PackagePath="runtimes/%(_PackageIcuRuntime.Identity)/native/lib/" />
+      <Content Include="$(ArtifactsBinDir)icu-%(_PackageIcuRuntime.BuildRID)/*.dat"
+               Condition="'$(OverrideBundledDatFiles)' == 'true'"
+               PackagePath="runtimes/%(_PackageIcuRuntime.Identity)/native/lib/" />
+    </ItemGroup>
+  </Target>
+
+</Project>

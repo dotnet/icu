@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.Build.Traversal">
+  <ItemGroup>
+    <ProjectReference Include="nuget\Microsoft.NETCore.Runtime.ICU.Transport.proj" />
+  </ItemGroup>
+
   <ItemGroup Condition="'$(TargetOS)' == 'Browser'">
     <PackageReference Include="Microsoft.NET.Runtime.Emscripten.6.0.2.Cache.linux-x64" Version="$(MicrosoftNETRuntimeEmscripten602Cachelinuxx64Version)" />
     <PackageReference Include="Microsoft.NET.Runtime.Emscripten.6.0.2.Node.linux-x64" Version="$(MicrosoftNETRuntimeEmscripten602Nodelinuxx64Version)" />
@@ -15,7 +19,7 @@
   </Target>
 
 
-  <Target Name="ReallyBuild" BeforeTargets="Build" Condition="'$(PackOnly)' != 'true'" DependsOnTargets="CopyEmscriptenVersion;DownloadWasiSdk">
+  <Target Name="ReallyBuild" BeforeTargets="Build;Pack" Condition="'$(PackOnly)' != 'true'" DependsOnTargets="CopyEmscriptenVersion;DownloadWasiSdk">
     <Error Condition="'$(TargetOS)' == ''" Text="TargetOS needs to be specified!" />
     <Error Condition="'$(TargetArchitecture)' == ''" Text="TargetArchitecture needs to be specified!" />
 
@@ -42,9 +46,6 @@
           IgnoreStandardErrorWarningFormat="true" />
   </Target>
   <Target Name="Test" />
-  <Target Name="ReallyPack" DependsOnTargets="ReallyBuild" BeforeTargets="Pack">
-    <MSBuild Projects="$(MSBuildThisFileDirectory)nuget\Microsoft.NETCore.Runtime.ICU.Transport.pkgproj" Targets="Build" />
-  </Target>
 
   <Target Name="CopyEmscriptenVersion" DependsOnTargets="CopyEmsdkToTree" Condition="'$(TargetOS)' == 'Browser'">
     <ReadLinesFromFile File="$(MonoEmsdkDir)\emscripten\emscripten-version.txt" >
