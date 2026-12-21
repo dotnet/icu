@@ -43,6 +43,12 @@ stages:
         - bash: |
             ./build.sh --ci --restore --build --configuration $(_BuildConfig) /p:TargetOS=Browser /p:TargetArchitecture=wasm $(_InternalBuildArgs)
           displayName: Build
+        - template: /eng/common/templates/steps/publish-pipeline-artifacts.yml
+          parameters:
+            args:
+              displayName: Publish build outputs
+              targetPath: $(System.DefaultWorkingDirectory)/artifacts/bin
+              artifactName: Artifacts_Browser
 
       - job: Build_Browser_Wasm64
         displayName: Browser Wasm64
@@ -56,6 +62,12 @@ stages:
         - bash: |
             ./build.sh --ci --restore --build --configuration $(_BuildConfig) /p:TargetOS=Browser /p:TargetArchitecture=wasm64 $(_InternalBuildArgs)
           displayName: Build
+        - template: /eng/common/templates/steps/publish-pipeline-artifacts.yml
+          parameters:
+            args:
+              displayName: Publish build outputs
+              targetPath: $(System.DefaultWorkingDirectory)/artifacts/bin
+              artifactName: Artifacts_Browser_Wasm64
 
       - job: Build_Browser_Threading
         displayName: Browser_Threading
@@ -69,6 +81,12 @@ stages:
         - bash: |
             ./build.sh --ci --restore --build --configuration $(_BuildConfig) /p:TargetOS=Browser /p:TargetArchitecture=wasm /p:WasmEnableThreads=true $(_InternalBuildArgs)
           displayName: Build
+        - template: /eng/common/templates/steps/publish-pipeline-artifacts.yml
+          parameters:
+            args:
+              displayName: Publish build outputs
+              targetPath: $(System.DefaultWorkingDirectory)/artifacts/bin
+              artifactName: Artifacts_Browser_Threading
 
       ############ WASI BUILD ############
       - job: Build_Wasi
@@ -83,6 +101,12 @@ stages:
         - bash: |
             ./build.sh --ci --restore --build --configuration $(_BuildConfig) /p:TargetOS=Wasi /p:TargetArchitecture=wasm $(_InternalBuildArgs)
           displayName: Build
+        - template: /eng/common/templates/steps/publish-pipeline-artifacts.yml
+          parameters:
+            args:
+              displayName: Publish build outputs
+              targetPath: $(System.DefaultWorkingDirectory)/artifacts/bin
+              artifactName: Artifacts_Wasi
 
       - job: Build_Wasi_Threading
         displayName: Wasi_Threading
@@ -96,6 +120,12 @@ stages:
         - bash: |
             ./build.sh --ci --restore --build --configuration $(_BuildConfig) /p:TargetOS=Wasi /p:TargetArchitecture=wasm /p:WasmEnableThreads=true $(_InternalBuildArgs)
           displayName: Build
+        - template: /eng/common/templates/steps/publish-pipeline-artifacts.yml
+          parameters:
+            args:
+              displayName: Publish build outputs
+              targetPath: $(System.DefaultWorkingDirectory)/artifacts/bin
+              artifactName: Artifacts_Wasi_Threading
 
       ############ Android BUILD ############
       - job: Build_Android
@@ -113,3 +143,52 @@ stages:
             ./build.sh --ci --restore --build --configuration $(_BuildConfig) /p:TargetOS=Android /p:TargetArchitecture=arm64 $(_InternalBuildArgs)
             ./build.sh --ci --restore --build --configuration $(_BuildConfig) /p:TargetOS=Android /p:TargetArchitecture=arm $(_InternalBuildArgs)
           displayName: Build
+        - template: /eng/common/templates/steps/publish-pipeline-artifacts.yml
+          parameters:
+            args:
+              displayName: Publish build outputs
+              targetPath: $(System.DefaultWorkingDirectory)/artifacts/bin
+              artifactName: Artifacts_Android
+
+      ############ PACK AND PUBLISH ############
+      - job: Publish_Packages
+        displayName: Publish packages
+        dependsOn:
+        - Build_Browser
+        - Build_Browser_Wasm64
+        - Build_Browser_Threading
+        - Build_Wasi
+        - Build_Wasi_Threading
+        - Build_Android
+        timeoutInMinutes: 360
+        pool:
+          name: $(DncEngPublicBuildPool)
+          demands: ImageOverride -equals $(WindowsImage)
+        steps:
+        - task: DownloadPipelineArtifact@2
+          inputs:
+            artifact: Artifacts_Browser
+            path: 'artifacts/bin'
+        - task: DownloadPipelineArtifact@2
+          inputs:
+            artifact: Artifacts_Browser_Wasm64
+            path: 'artifacts/bin'
+        - task: DownloadPipelineArtifact@2
+          inputs:
+            artifact: Artifacts_Browser_Threading
+            path: 'artifacts/bin/browser-threading'
+        - task: DownloadPipelineArtifact@2
+          inputs:
+            artifact: Artifacts_Wasi
+            path: 'artifacts/bin'
+        - task: DownloadPipelineArtifact@2
+          inputs:
+            artifact: Artifacts_Wasi_Threading
+            path: 'artifacts/bin/wasi-threading'
+        - task: DownloadPipelineArtifact@2
+          inputs:
+            artifact: Artifacts_Android
+            path: 'artifacts/bin'
+        - powershell: |
+            .\eng\common\build.ps1 -ci -restore -pack -publish -configuration $(_BuildConfig) /p:PackOnly=true $(_InternalBuildArgs)
+          displayName: Pack and Publish packages

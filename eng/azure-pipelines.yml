@@ -215,7 +215,7 @@ extends:
                 artifact: Artifacts_Android
                 path: 'artifacts/bin'
             - powershell: |
-                .\eng\common\build.ps1 -ci -restore -pack -publish -configuration $(_BuildConfig) -projects $(Build.SourcesDirectory)\eng\icu.proj /p:PackOnly=true $(_InternalBuildArgs)
+                .\eng\common\build.ps1 -ci -restore -pack -publish -configuration $(_BuildConfig) /p:PackOnly=true $(_InternalBuildArgs)
               displayName: Pack and Publish packages
 
     ############ POST BUILD ARCADE LOGIC ############
