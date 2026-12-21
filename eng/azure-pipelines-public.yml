@@ -27,7 +27,7 @@ stages:
     parameters:
       enablePublishBuildArtifacts: true
       enablePublishBuildAssets: true
-      enablePublishUsingPipelines: true
+      publishingVersion: 4
       jobs:
 
       ############ BROWSER BUILD ############
@@ -192,3 +192,10 @@ stages:
         - powershell: |
             .\eng\common\build.ps1 -ci -restore -pack -publish -configuration $(_BuildConfig) /p:PackOnly=true $(_InternalBuildArgs)
           displayName: Pack and Publish packages
+        - template: /eng/common/templates/steps/publish-pipeline-artifacts.yml
+          parameters:
+            args:
+              displayName: Publish staged artifacts
+              targetPath: '$(Build.ArtifactStagingDirectory)/artifacts'
+              artifactName: '$(System.PhaseName)_Artifacts'
+              continueOnError: true
