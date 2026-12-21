@@ -52,7 +52,7 @@ extends:
         parameters:
           enablePublishBuildArtifacts: true
           enablePublishBuildAssets: true
-          enablePublishUsingPipelines: true
+          publishingVersion: 4
           jobs:
 
           ############ BROWSER BUILD ############
@@ -176,6 +176,7 @@ extends:
 
           ############ PACK AND PUBLISH ############
           - job: Publish_Packages
+            enablePublishing: true
             displayName: Publish packages
             dependsOn:
             - Build_Browser
@@ -215,12 +216,13 @@ extends:
                 artifact: Artifacts_Android
                 path: 'artifacts/bin'
             - powershell: |
-                .\eng\common\build.ps1 -ci -restore -pack -publish -configuration $(_BuildConfig) -projects $(Build.SourcesDirectory)\eng\icu.proj /p:PackOnly=true $(_InternalBuildArgs)
+                .\eng\common\build.ps1 -ci -restore -pack -publish -configuration $(_BuildConfig) /p:PackOnly=true $(_InternalBuildArgs)
               displayName: Pack and Publish packages
 
     ############ POST BUILD ARCADE LOGIC ############
     - template: /eng/common/templates-official/post-build/post-build.yml@self
       parameters:
+        publishingInfraVersion: 4
         enableSourceLinkValidation: false
         enableSigningValidation: false
         enableSymbolValidation: false
