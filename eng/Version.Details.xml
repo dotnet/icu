@@ -3,29 +3,29 @@
   <ProductDependencies>
   </ProductDependencies>
   <ToolsetDependencies>
-    <Dependency Name="Microsoft.DotNet.Arcade.Sdk" Version="10.0.0-beta.26602.111">
+    <Dependency Name="Microsoft.DotNet.Arcade.Sdk" Version="10.0.0-beta.26629.118">
       <Uri>https://github.com/dotnet/dotnet</Uri>
-      <Sha>6b4ae8171d7f5b1b50486304b530129f41902460</Sha>
+      <Sha>1895cd457072775c77c3f40023195bb465ffcc01</Sha>
     </Dependency>
-    <Dependency Name="Microsoft.DotNet.Helix.Sdk" Version="10.0.0-beta.26602.111">
+    <Dependency Name="Microsoft.DotNet.Helix.Sdk" Version="10.0.0-beta.26629.118">
       <Uri>https://github.com/dotnet/dotnet</Uri>
-      <Sha>6b4ae8171d7f5b1b50486304b530129f41902460</Sha>
+      <Sha>1895cd457072775c77c3f40023195bb465ffcc01</Sha>
     </Dependency>
-    <Dependency Name="Microsoft.DotNet.Build.Tasks.Packaging" Version="10.0.0-beta.26602.111">
+    <Dependency Name="Microsoft.DotNet.Build.Tasks.Packaging" Version="10.0.0-beta.26629.118">
       <Uri>https://github.com/dotnet/dotnet</Uri>
-      <Sha>6b4ae8171d7f5b1b50486304b530129f41902460</Sha>
+      <Sha>1895cd457072775c77c3f40023195bb465ffcc01</Sha>
     </Dependency>
-    <Dependency Name="Microsoft.NET.Runtime.Emscripten.3.1.56.Node.linux-x64" Version="10.0.17">
+    <Dependency Name="Microsoft.NET.Runtime.Emscripten.3.1.56.Node.linux-x64" Version="10.0.18">
       <Uri>https://github.com/dotnet/dotnet</Uri>
-      <Sha>6b4ae8171d7f5b1b50486304b530129f41902460</Sha>
+      <Sha>1895cd457072775c77c3f40023195bb465ffcc01</Sha>
     </Dependency>
-    <Dependency Name="Microsoft.NET.Runtime.Emscripten.3.1.56.Sdk.linux-x64" Version="10.0.17">
+    <Dependency Name="Microsoft.NET.Runtime.Emscripten.3.1.56.Sdk.linux-x64" Version="10.0.18">
       <Uri>https://github.com/dotnet/dotnet</Uri>
-      <Sha>6b4ae8171d7f5b1b50486304b530129f41902460</Sha>
+      <Sha>1895cd457072775c77c3f40023195bb465ffcc01</Sha>
     </Dependency>
-    <Dependency Name="Microsoft.NET.Runtime.Emscripten.3.1.56.Cache.linux-x64" Version="10.0.17">
+    <Dependency Name="Microsoft.NET.Runtime.Emscripten.3.1.56.Cache.linux-x64" Version="10.0.18">
       <Uri>https://github.com/dotnet/dotnet</Uri>
-      <Sha>6b4ae8171d7f5b1b50486304b530129f41902460</Sha>
+      <Sha>1895cd457072775c77c3f40023195bb465ffcc01</Sha>
     </Dependency>
   </ToolsetDependencies>
 </Dependencies>
